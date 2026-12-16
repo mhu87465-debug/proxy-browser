@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: proxy-browser
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ACCESS_KEY      # optional: set a secret so only you can use your server
+        sync: false
