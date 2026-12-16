@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Proxy Browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar">
+  <button id="home" title="Home">⌂</button>
+  <button id="back" title="Back">‹</button>
+  <button id="reload" title="Reload">⟳</button>
+  <form id="form"><input id="url" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Search or enter address"></form>
+  <button id="full" title="Fullscreen">⛶</button>
+</header>
+<main>
+  <section id="home-screen">
+    <h1>Proxy Browser</h1>
+    <p>Type a site or search above, or tap a shortcut.</p>
+    <div id="shortcuts"></div>
+    <p id="status"></p>
+  </section>
+  <iframe id="frame" hidden allow="fullscreen; autoplay; gamepad; clipboard-write; microphone; camera" allowfullscreen></iframe>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>
