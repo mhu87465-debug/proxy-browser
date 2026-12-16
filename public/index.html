@@ -15,10 +15,12 @@
   <form id="form"><input id="url" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Search or enter address"></form>
   <button id="full" title="Fullscreen">⛶</button>
 </header>
+<div id="suggest" hidden></div>
 <main>
   <section id="home-screen">
     <h1>Proxy Browser</h1>
-    <p>Type a site or search above, or tap a shortcut.</p>
+    <p>Search for a game or type a site in the address bar.</p>
+    <input id="gsearch" type="search" placeholder="Search games (e.g. krunker, chess, io)…" autocomplete="off">
     <div id="shortcuts"></div>
     <p id="status"></p>
   </section>

@@ -1,18 +1,9 @@
 import { BareMuxConnection } from "/baremux/index.mjs";
+import { GAMES, searchGames } from "/games.js";
 
 const $ = (id) => document.getElementById(id);
 const frame = $("frame"), input = $("url"), status = $("status");
 const SEARCH = "https://duckduckgo.com/?q=%s";
-const SHORTCUTS = [
-  ["DuckDuckGo", "https://duckduckgo.com"],
-  ["Wikipedia", "https://en.wikipedia.org"],
-  ["YouTube", "https://www.youtube.com"],
-  ["Poki", "https://poki.com"],
-  ["CrazyGames", "https://www.crazygames.com"],
-  ["Itch.io games", "https://itch.io/games/html5"],
-  ["GeForce NOW", "https://play.geforcenow.com"],
-  ["Xbox Cloud", "https://www.xbox.com/play"],
-];
 
 function toUrl(v) {
   v = v.trim();
@@ -48,14 +39,30 @@ async function go(raw) {
 await new Promise((res) => { const s = document.createElement("script"); s.src = "/uv/uv.bundle.js"; s.onload = res; document.head.appendChild(s); });
 await new Promise((res) => { const s = document.createElement("script"); s.src = "/uv-config.js"; s.onload = res; document.head.appendChild(s); });
 
-$("form").addEventListener("submit", (e) => { e.preventDefault(); go(input.value); input.blur(); });
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault(); $("suggest").hidden = true;
+  const q = input.value.trim(), hit = !/[./:]/.test(q) && searchGames(q)[0];
+  go(hit ? hit[1] : q); input.blur();
+});
 $("home").onclick = () => { frame.hidden = true; frame.src = "about:blank"; $("home-screen").hidden = false; input.value = ""; };
 $("back").onclick = () => { try { frame.contentWindow.history.back(); } catch {} };
 $("reload").onclick = () => { try { frame.contentWindow.location.reload(); } catch {} };
 $("full").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
-for (const [name, url] of SHORTCUTS) {
-  const b = document.createElement("button"); b.textContent = name; b.onclick = () => go(url); $("shortcuts").appendChild(b);
+function renderGames(list) {
+  const box = $("shortcuts"); box.textContent = "";
+  for (const [name, url] of list) {
+    const b = document.createElement("button"); b.textContent = name; b.onclick = () => go(url); box.appendChild(b);
+  }
+  if (!list.length) box.textContent = "No match in the game list. Press Enter in the address bar to search the web.";
 }
+renderGames(GAMES);
+$("gsearch").addEventListener("input", (e) => renderGames(e.target.value.trim() ? searchGames(e.target.value) : GAMES));
+// address bar: typing a game name opens the first match; otherwise web search
+input.addEventListener("input", () => {
+  const q = input.value.trim(), hits = q.length > 1 && !/[./:]/.test(q) ? searchGames(q).slice(0, 6) : [];
+  const dd = $("suggest"); dd.textContent = ""; dd.hidden = !hits.length;
+  for (const [name, url] of hits) { const b = document.createElement("button"); b.type = "button"; b.textContent = "🎮 " + name; b.onclick = () => { dd.hidden = true; go(url); }; dd.appendChild(b); }
+});
 // keep address bar in sync with proxied navigation
 setInterval(() => {
   try {
